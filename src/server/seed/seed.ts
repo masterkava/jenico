@@ -1,6 +1,6 @@
 // Fills an empty database with the prototype's dummy data:
 // 8 categories, 50 products, two demo shoppers, 14 sample orders and 4 reseller applications.
-import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import type { DB } from "../db";
 import * as s from "../db/schema";
 import { SEED_CATEGORIES, SEED_PRODUCTS } from "./catalogue";
 import { shippingFor, unitPrice } from "../pricing";
@@ -12,7 +12,6 @@ export const DEMO_USERS = {
   reseller: { phone: "9820012345", name: "Ravi", role: "reseller" as const, biz: { owner: "Ravi", name: "Sai Gift Centre", gst: "", type: "Retail shop", city: "Thane", pin: "400601" } },
 };
 
-type DB = BetterSQLite3Database<typeof s>;
 
 export function clearDatabase(db: DB) {
   db.transaction((tx) => {

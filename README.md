@@ -11,7 +11,7 @@ It is still a prototype. All products, prices and orders are dummy data, the SMS
 | Part | Choice |
 | --- | --- |
 | Web app and API | [Next.js](https://nextjs.org) 16 (App Router, route handlers), TypeScript |
-| Database | SQLite through [Drizzle ORM](https://orm.drizzle.team) and `better-sqlite3`. One file at `data/jenico.db`, created and filled with sample data on first run |
+| Database | SQLite through [Drizzle ORM](https://orm.drizzle.team), using the SQLite that is built into Node.js (`node:sqlite`), so there is no native driver to download or compile. One file at `data/jenico.db`, created and filled with sample data on first run |
 | Sign-in | Phone number and one-time code (mocked) for shoppers, email and password for staff. Both use secure, http-only session cookies stored in the database |
 | Payments | Mocked. UPI and card are marked paid with a `MOCKPAY-…` reference, cash on delivery and bank transfer are left awaiting payment |
 
@@ -19,7 +19,9 @@ SQLite keeps local setup to one command. Moving to PostgreSQL later means switch
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 20.9 or newer (22 LTS recommended) and [Git](https://git-scm.com/downloads).
+You need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org) **24 LTS** (recommended; `.nvmrc` says 24). Node 22.16 or newer also works. Older versions are refused by `npm install` with a clear message, because they don't include the built-in SQLite the app uses. Check with `node --version`.
+
+Nothing in the project is compiled during install, so you don't need Visual Studio, Python or any C++ build tools on any operating system.
 
 ```bash
 git clone https://github.com/masterkava/jenico.git
@@ -30,9 +32,28 @@ npm run dev
 
 Open <http://localhost:3000>. The first request creates `data/jenico.db` and loads the sample data: 8 categories, 50 products, 2 demo shoppers, 14 orders and 4 reseller applications. Press `Ctrl+C` to stop.
 
+Node prints `ExperimentalWarning: SQLite is an experimental feature` when the server starts. That's expected and harmless.
+
 For a production-style run: `npm run build` and then `npm start`.
 
 To see it from your phone on the same Wi-Fi, open the "Network" address that `npm run dev` prints.
+
+### Windows notes
+
+- **Keep the project out of OneDrive.** OneDrive syncs and locks files while `npm install` writes thousands of them into `node_modules`, which causes `EPERM: operation not permitted` errors and half-finished installs. Clone into a plain folder instead, for example:
+  ```bash
+  mkdir -p /c/dev && cd /c/dev        # Git Bash; in PowerShell: mkdir C:\dev; cd C:\dev
+  git clone https://github.com/masterkava/jenico.git
+  ```
+  If you already have a copy inside OneDrive, clone a fresh one into `C:\dev` rather than moving it, then delete the old folder.
+- **Install Node 24 LTS** from <https://nodejs.org> (the Windows Installer, `.msi`), or with [nvm-windows](https://github.com/coreybutler/nvm-windows): `nvm install 24` then `nvm use 24`. Close and reopen the terminal afterwards and check `node --version` shows `v24.x`.
+- **Check npm too.** An old npm installed globally (for example `npm install -g npm@9`) lives in `%AppData%\npm` and keeps being used after you upgrade Node. If `npm --version` shows 9 or lower with Node 24, update it with `npm install -g npm@latest`, then reopen the terminal. The app installs with old npm as well, but a current npm gives clearer errors.
+- **After a failed install**, start clean before trying again:
+  ```bash
+  rm -rf node_modules       # PowerShell: Remove-Item -Recurse -Force node_modules
+  npm install
+  ```
+- Git Bash, PowerShell and Command Prompt all work. If Windows Firewall asks about Node.js on first run, allowing private networks is enough.
 
 ### Settings (optional)
 
@@ -55,7 +76,6 @@ Open the admin panel from the **Admin panel** button in the Prototype bar, or go
 | --- | --- |
 | `npm run dev` | Start the app with live reload on port 3000 |
 | `npm run db:reset` | Wipe the database and load the sample data again (the **Reset** button in the Prototype bar does the same) |
-| `npm run db:studio` | Browse and edit the database tables in your browser (Drizzle Studio) |
 | `npm run db:generate` | After changing `src/server/db/schema.ts`, create the SQL migration in `drizzle/`. It is applied automatically on the next start |
 | `npm run typecheck` | Check the TypeScript |
 
