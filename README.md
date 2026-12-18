@@ -19,7 +19,9 @@ SQLite keeps local setup to one command. Moving to PostgreSQL later means switch
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 20.9 or newer (22 LTS recommended) and [Git](https://git-scm.com/downloads).
+You need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org) **22 LTS** (recommended; `.nvmrc` says 22). Node 20.9+ and Node 24 also work. Other versions are refused by `npm install` on purpose, because the database driver ships ready-made builds only for these. Check with `node --version`.
+
+You do **not** need Visual Studio, Python or any C++ build tools: `npm install` downloads a prebuilt SQLite driver for Windows, macOS and Linux. If you see `node-gyp` or "Could not find any Visual Studio installation", you're on an unsupported Node version (see the Windows notes below).
 
 ```bash
 git clone https://github.com/masterkava/jenico.git
@@ -33,6 +35,22 @@ Open <http://localhost:3000>. The first request creates `data/jenico.db` and loa
 For a production-style run: `npm run build` and then `npm start`.
 
 To see it from your phone on the same Wi-Fi, open the "Network" address that `npm run dev` prints.
+
+### Windows notes
+
+- **Keep the project out of OneDrive.** OneDrive syncs and locks files while `npm install` writes thousands of them into `node_modules`, which causes `EPERM: operation not permitted` errors and half-finished installs. Clone into a plain folder instead, for example:
+  ```bash
+  mkdir -p /c/dev && cd /c/dev        # Git Bash; in PowerShell: mkdir C:\dev; cd C:\dev
+  git clone https://github.com/masterkava/jenico.git
+  ```
+  If you already have a copy inside OneDrive, clone a fresh one into `C:\dev` rather than moving it, then delete the old folder.
+- **Install Node 22 LTS** from <https://nodejs.org> (the Windows Installer, `.msi`), or with [nvm-windows](https://github.com/coreybutler/nvm-windows): `nvm install 22` then `nvm use 22`. Close and reopen the terminal afterwards and check `node --version` shows `v22.x`.
+- **After a failed install**, start clean before trying again:
+  ```bash
+  rm -rf node_modules       # PowerShell: Remove-Item -Recurse -Force node_modules
+  npm install
+  ```
+- Git Bash, PowerShell and Command Prompt all work. If Windows Firewall asks about Node.js on first run, allowing private networks is enough.
 
 ### Settings (optional)
 
