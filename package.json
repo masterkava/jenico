@@ -9,21 +9,18 @@
     "start": "next start",
     "db:generate": "drizzle-kit generate",
     "db:reset": "tsx scripts/reset-db.ts",
-    "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
-    "node": "^20.9.0 || ^22.0.0 || ^24.0.0"
+    "node": ">=22.16.0"
   },
   "dependencies": {
-    "better-sqlite3": "12.9.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
