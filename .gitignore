@@ -1,5 +1,9 @@
-.DS_Store
-Thumbs.db
 node_modules/
-.vscode/
-.idea/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+# Local SQLite database (recreated and seeded on first run)
+data/*.db
+data/*.db-*
